@@ -1,0 +1,37 @@
+#include<bits/stdc++.h>
+using namespace std;
+using ll = unsigned long long;
+int main()
+{
+    #define int long long
+    int n,q;
+    cin>>n>>q;
+    int length = 0;
+    while((1<<length)<=n)length++;
+    length--;
+    vector<vector<int>>sparse(n,vector<int>(length+1));
+    vector<int>arr(n);
+    for(int i=0;i<n;i++)cin>>arr[i];
+    for(int i=0;i<n;i++)sparse[i][0]=arr[i];
+    for(int i=1;i<=length;i++)
+    {
+        for(int j=0;j<=n-(1<<i);j++)
+        {
+            sparse[j][i]=min(sparse[j][i-1],sparse[j+(1<<(i-1))][i-1]);
+        }
+    }
+    // sparse table query
+    for(int i=0;i<q;i++)
+    {
+        int l,r;
+        cin>>l>>r;
+        l--;
+        r--;
+        int len = 0;
+        while((1<<len)<=(r-l+1))len++;
+        len--;
+        cout<<min(sparse[l][len],sparse[r-(1<<len)+1][len])<<"\n";
+    }
+}
+    
+    
