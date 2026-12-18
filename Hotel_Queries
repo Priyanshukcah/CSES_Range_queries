@@ -1,0 +1,56 @@
+#include<bits/stdc++.h>
+using namespace std;
+using ll =  long long;
+#define int long long
+int ind(int node,int low,int high,vector<int>&seg,int people)
+{
+    if(low==high)
+    {
+        if(people>seg[node])return -1;
+        seg[node]-=people;
+        return low;
+    }
+    int left = seg[2*node+1];
+    int right = seg[2*node+2];
+    int mid = low+(high-low)/2;
+    int index ;
+    if(left>=people)
+        index = ind(2*node+1,low,mid,seg,people);
+    else 
+        index = ind(2*node+2,mid+1,high,seg,people);
+    
+    seg[node]=max(seg[2*node+1],seg[2*node+2]);
+    return index;
+}
+int fill(int node,int low,int high,vector<int>&segment,vector<int>&arr)
+{
+    if(low==high)
+    {
+        segment[node] = arr[low];
+        return arr[low];      
+    }
+    int left ,right;
+    int mid = low+(high-low)/2;
+    left = fill(2*node+1,low,mid,segment,arr);
+    right = fill(2*node+2,mid+1,high,segment,arr);
+    segment[node]=max(left,right);
+    return segment[node];
+}
+signed main()
+{
+    int n,m;
+    cin>>n>>m;
+    vector<int>vacancy(n);
+    for(int i=0;i<n;i++)cin>>vacancy[i];
+    vector<int>seg(4*n);
+    fill(0,0,n-1,seg,vacancy);
+    for(int i=0;i<m;i++)
+    {
+        int group;
+        cin>>group;
+        cout<<ind(0,0,n-1,seg,group)+1<<"\n";
+    }
+    return 0;
+}
+    
+    
