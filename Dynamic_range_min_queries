@@ -1,0 +1,73 @@
+#include<bits/stdc++.h>
+using namespace std;
+using ll =  long long;
+#define int long long
+int ans(int node,int low,int high,vector<int>&segment,int l,int r)
+{
+    if(l<=low&&r>=high)return segment[node];
+    else if(l>high||low>r)return INT_MAX;
+    int mid = low+(high-low)/2;
+    int left = ans(2*node+1,low,mid,segment,l,r);
+    int right = ans(2*node+2,mid+1,high,segment,l,r);
+    return min(left,right);
+}
+void change(int node,int low,int high,vector<int>&segment,int u,int k)
+{  
+    if(low==high)
+    {
+        segment[node]=u;
+        return ;
+    }
+    int mid =low+(high-low)/2;
+    if(low<=k&&k<=mid)change(2*node+1,low,mid,segment,u,k);  
+    else change(2*node+2,mid+1,high,segment,u,k);
+    
+    segment[node]=min(segment[2*node+1],segment[2*node+2]);
+}
+int fill(int node,int low,int high,vector<int>&segment,vector<int>&arr)
+{
+    if(low==high)
+    {
+        segment[node] = arr[low];
+        return arr[low];      
+    }
+    int left ,right;
+    int mid = low+(high-low)/2;
+    left = fill(2*node+1,low,mid,segment,arr);
+    right = fill(2*node+2,mid+1,high,segment,arr);
+    segment[node]=min(left,right);
+    return segment[node];
+}
+signed main()
+{
+    int n,q;
+    cin>>n>>q;
+    vector<int>arr(n);
+    for(int i=0;i<n;i++)cin>>arr[i];
+    // yet to be understood
+    vector<int>segment(4*n,LLONG_MAX);
+    fill(0,0,n-1,segment,arr);
+    for(int i=0;i<q;i++)
+    {
+        int type;
+        cin>>type;
+        if(type==1)
+        {
+            int k,u;
+            cin>>k>>u;
+            change(0,0,n-1,segment,u,k-1);
+        }
+        else
+        {
+            int l ,r;
+            cin>>l>>r;
+            l--;
+            r--;
+            cout<<ans(0,0,n-1,segment,l,r)<<"\n";
+        }
+    }
+    //for(int i=0;i<4*n;i++)cout<<segment[i]<<" ";
+    return 0;
+}
+    
+    
